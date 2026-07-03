@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  # 1. 백엔드 API 서비스 (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: counselling_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # 로컬에 생성된 counselling.db 파일을 유지하여 데이터가 초기화되지 않도록 마운트
+      - ./backend/counselling.db:/app/counselling.db
+    restart: always
+
+  # 2. 프론트엔드 호스팅 서비스 (React + Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: counselling_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always
